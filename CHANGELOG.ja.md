@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Removed
+
+- CodeQL の既定セットアップ移行に伴い無効化された `.github/workflows/codeql.yml` を削除した（#191）。
+
 ### Changed
 
 - `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
