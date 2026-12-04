@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- go-sdk v1.9.0 でコメント取得、PR コンテキスト、PR 説明、フォローアップのエラーを JSON の構造化データとテキストの両方で返す。
+
 ### Removed
 
 - CodeQL の既定セットアップ移行に伴い無効化された `.github/workflows/codeql.yml` を削除した（#191）。

@@ -27,7 +27,7 @@ func descriptionFailure(err error) (*mcp.CallToolResult, any, error) {
 		}
 		failure = &ghclient.DescriptionError{Code: code, Message: message}
 	}
-	return &mcp.CallToolResult{IsError: true}, descriptionErrorEnvelope{Error: failure}, nil
+	return structuredToolError(descriptionErrorEnvelope{Error: failure})
 }
 
 // RegisterPRDescriptionToolsは専用Appモードだけに登録する。本文を命令として解釈しない。

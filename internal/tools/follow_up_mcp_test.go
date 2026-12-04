@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -68,10 +69,17 @@ func TestFollowUpMCPInputAndErrorContract(t *testing.T) {
 					t.Fatalf("text envelopeなし: %v", res.Content)
 				}
 				text, ok := res.Content[0].(*mcp.TextContent)
-				if !ok || text.Text != string(data) {
+				if !ok || !equalToolJSON([]byte(text.Text), data) {
 					t.Fatalf("text/structured不一致: %v %s", res.Content, data)
 				}
 			})
 		}
 	}
+}
+
+func equalToolJSON(first, second []byte) bool {
+	var a, b any
+	return json.Unmarshal(first, &a) == nil &&
+		json.Unmarshal(second, &b) == nil &&
+		reflect.DeepEqual(a, b)
 }

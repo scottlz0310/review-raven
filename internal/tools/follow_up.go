@@ -485,7 +485,7 @@ func renderFollowUp(out followUpResult, err error) (*mcp.CallToolResult, any, er
 		}
 		failure = &followUpError{Code: code, Message: "投稿前の認証・読取・照合に失敗しました。書込みは行っていません"}
 	}
-	return &mcp.CallToolResult{IsError: true}, followUpErrorEnvelope{Error: failure}, nil
+	return structuredToolError(followUpErrorEnvelope{Error: failure})
 }
 
 // RegisterFollowUpToolsは専用Appだけに登録し、Issue toolは権限要求と同じopt-inを使う。

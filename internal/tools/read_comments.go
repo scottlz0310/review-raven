@@ -60,16 +60,13 @@ func (s *githubCommentSource) ProjectAllowlist(ctx context.Context, policyBaseSH
 	return reader.ProjectAllowlist{State: reader.ProjectAllowlistPresent, Logins: logins}, nil
 }
 
-// serveReadPRComments runs the reader and renders its result: the verified
-// snapshot, or the contract error envelope in the structured content of an
-// error result (the tool declares Out as any for the same reason as the
-// review-request tools: a typed Out would replace the envelope).
+// serveReadPRComments は検証済みスナップショットかエラーエンベロープを返す。
 func serveReadPRComments(ctx context.Context, src reader.Source, serverLogins []string) (*mcp.CallToolResult, any, error) {
 	result, err := reader.Read(ctx, src, serverLogins)
 	if err != nil {
 		var gateErr *reader.Error
 		if errors.As(err, &gateErr) {
-			return &mcp.CallToolResult{IsError: true}, reader.ToErrorEnvelope(gateErr), nil
+			return structuredToolError(reader.ToErrorEnvelope(gateErr))
 		}
 		if authResult, ok := tryAuthResult(err); ok {
 			return authResult, nil, nil

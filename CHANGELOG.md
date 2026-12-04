@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Return error envelopes in both structured JSON and text content for comment reading, PR context, PR description, and follow-up tools with `go-sdk` v1.9.0.
+
 ### Removed
 
 - Removed the disabled `.github/workflows/codeql.yml` workflow after migrating CodeQL to default setup (#191).
