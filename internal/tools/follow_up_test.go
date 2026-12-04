@@ -93,8 +93,8 @@ func checkFollowUpError(t *testing.T, err error, code string, changed bool) {
 	if !errors.As(err, &e) || e.Code != code || e.MayHaveChanged != changed {
 		t.Fatalf("err=%v code=%s changed=%v", err, code, changed)
 	}
-	result, envelope, _ := renderFollowUp(followUpResult{}, err)
-	if !result.IsError || strings.Contains(fmt.Sprint(envelope), "秘密") {
+	result, _, renderErr := renderFollowUp(followUpResult{}, err)
+	if renderErr != nil || !result.IsError || strings.Contains(fmt.Sprint(result.StructuredContent), "秘密") {
 		t.Fatal("失敗の描画が不正です")
 	}
 }
@@ -244,8 +244,8 @@ func TestFollowUpIssue(t *testing.T) {
 			}
 			if tc.code != "" {
 				if tc.code == "READ_FAILED" {
-					r, e, _ := renderFollowUp(out, err)
-					if !r.IsError || e.(followUpErrorEnvelope).Error.Code != tc.code {
+					r, _, renderErr := renderFollowUp(out, err)
+					if renderErr != nil || !r.IsError || r.StructuredContent.(followUpErrorEnvelope).Error.Code != tc.code {
 						t.Fatalf("err=%v", err)
 					}
 				} else {

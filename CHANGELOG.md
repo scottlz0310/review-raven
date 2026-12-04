@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- go-sdk v1.9.0 でコメント取得、PR コンテキスト、PR 説明、フォローアップのエラーを JSON の構造化データとテキストの両方で返す。
+
 ### Removed
 
 - Removed the disabled `.github/workflows/codeql.yml` workflow after migrating CodeQL to default setup (#191).

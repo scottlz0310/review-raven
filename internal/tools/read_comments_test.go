@@ -49,9 +49,9 @@ func TestServeReadPRCommentsRunsTheSharedScenarios(t *testing.T) {
 			if res == nil || !res.IsError {
 				t.Fatalf("result = %+v, want an error result", res)
 			}
-			envelope, ok := out.(reader.ErrorEnvelope)
+			envelope, ok := res.StructuredContent.(reader.ErrorEnvelope)
 			if !ok {
-				t.Fatalf("output = %T, want reader.ErrorEnvelope", out)
+				t.Fatalf("structured content = %T, want reader.ErrorEnvelope", res.StructuredContent)
 			}
 			if envelope.Error.Code != sc.Expect.Code {
 				t.Fatalf("code = %s, want %s", envelope.Error.Code, sc.Expect.Code)

@@ -194,7 +194,7 @@ func TestDescriptionToolsMCPResults(t *testing.T) {
 				t.Fatal("text contentがありません")
 			}
 			text, ok := res.Content[0].(*mcp.TextContent)
-			if !ok || text.Text != string(data) {
+			if !ok || !equalToolJSON([]byte(text.Text), data) {
 				t.Fatalf("textとstructuredContentが一致しません: %+v", res.Content)
 			}
 		})

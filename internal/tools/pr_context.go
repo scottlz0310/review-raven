@@ -47,10 +47,10 @@ type prContextOutput struct {
 func contextReadFailure(err error) (*mcp.CallToolResult, any, error) {
 	var gate *reader.Error
 	if errors.As(err, &gate) {
-		return &mcp.CallToolResult{IsError: true}, reader.ToErrorEnvelope(gate), nil
+		return structuredToolError(reader.ToErrorEnvelope(gate))
 	}
 	if errors.Is(err, reader.ErrPolicyRefUnavailable) {
-		return &mcp.CallToolResult{IsError: true}, reader.ToErrorEnvelope(&reader.Error{Code: reader.CodePolicyRefUnavailable, Message: "現在のbase branch参照を確認できません"}), nil
+		return structuredToolError(reader.ToErrorEnvelope(&reader.Error{Code: reader.CodePolicyRefUnavailable, Message: "現在のbase branch参照を確認できません"}))
 	}
 	if result, ok := tryAuthResult(err); ok {
 		return result, nil, nil
