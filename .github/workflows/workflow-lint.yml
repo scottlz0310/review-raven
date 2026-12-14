@@ -11,11 +11,24 @@ permissions:
   contents: read
 
 jobs:
-  actionlint:
+  workflow-lint:
     name: GitHub Actions workflow lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: actionlint実行
-        uses: reviewdog/action-actionlint@v1
+      - uses: scottlz0310/.github/actions/workflow-lint@267db965d6e11235c6d2bc227a5056d4e8c3efd4 # v2.0.0
+
+  data-lint:
+    name: JSON / YAML lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: scottlz0310/.github/actions/data-lint@267db965d6e11235c6d2bc227a5056d4e8c3efd4 # v2.0.0
