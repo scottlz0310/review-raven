@@ -36,12 +36,12 @@ func TestAuthErrorImplementsError(t *testing.T) {
 
 func TestAuthErrorFields(t *testing.T) {
 	tests := []struct {
-		name          string
-		fn            func() *autherr.AuthError
-		wantErrorType autherr.AuthErrorType
-		wantRetryable bool
+		name           string
+		fn             func() *autherr.AuthError
+		wantErrorType  autherr.AuthErrorType
+		wantRetryable  bool
 		wantUserAction bool
-		wantSafeCont  bool
+		wantSafeCont   bool
 	}{
 		{"NewAuthRequired", autherr.NewAuthRequired, autherr.AUTH_REQUIRED, false, true, false},
 		{"NewReauthRequired", autherr.NewReauthRequired, autherr.REAUTH_REQUIRED, false, true, false},
