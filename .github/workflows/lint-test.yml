@@ -13,6 +13,9 @@ jobs:
   test-go:
     name: Goテスト
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -31,17 +34,11 @@ jobs:
       - name: Goテスト実行（カバレッジ付き）
         run: go test -coverprofile=coverage.out -covermode=atomic ./...
 
-      - name: CODECOVトークン確認
-        id: token_check
-        env:
-          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
-        run: echo "available=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
-
       - name: Codecovにアップロード
-        if: steps.token_check.outputs.available == 'true'
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
           files: coverage.out
           flags: go
           fail_ci_if_error: true
