@@ -12,6 +12,7 @@
 ### Fixed
 
 - go-sdk v1.9.0 でコメント取得、PR コンテキスト、PR 説明、フォローアップのエラーを JSON の構造化データとテキストの両方で返す。
+- `README.md`・`README.ja.md`・`docs/usage.md`・`docs/usage.ja.md` にあった、削除済みの `docs/architecture` の「Migration / 互換性」節へのリンクを、`copilot-review-mcp` からの改名と互換性の記録がある 0.1.0 の変更履歴へのリンクに置き換えた。
 
 ### Removed
 

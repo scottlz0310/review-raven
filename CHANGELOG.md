@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Return error envelopes in both structured JSON and text content for comment reading, PR context, PR description, and follow-up tools with `go-sdk` v1.9.0.
+- Replaced the links in `README.md`, `README.ja.md`, `docs/usage.md`, and `docs/usage.ja.md` that pointed to a removed "Migration / Compatibility" section of `docs/architecture` with links to the 0.1.0 changelog entry, which records the `copilot-review-mcp` rename and compatibility notes.
 
 ### Removed
 
