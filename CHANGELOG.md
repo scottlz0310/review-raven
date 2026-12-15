@@ -20,57 +20,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Workflow lint and JSON / YAML syntax checks now use the shared checks from `scottlz0310/.github` v2.0.0, both in the pre-commit hook (requires Docker) and in CI, replacing `reviewdog/action-actionlint`.
-- `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
+- Removed references to the deprecated presets already disabled in the central preset (`options/automerge`, `options/schedule`, `options/security`) from the `extends` of `renovate.json`. Scheduling, wait periods, auto-merge, and the like are already disabled centrally, so update behavior does not change and the Dependency Dashboard warning disappears.
 - Codecov uploads in CI now authenticate with OIDC (`use_oidc: true`) instead of `CODECOV_TOKEN`.
+- Aligned the English and Japanese documents: translated the Japanese text left in `CHANGELOG.md`, `README.md`, and `docs/architecture.md` into English, unified the Japanese changelog headings to the standard English ones, and added the gateway-internal environment variables missing from `README.ja.md`.
 
 ## [0.12.0] - 2026-11-03
 
 ### Documentation
 
-- 横断の責務・関連Issue・進捗観測の文書をreviewers-forestの正本へ統合し、repo側は参照入口と製品固有API契約を維持する。
+- Consolidated the cross-cutting responsibility, related-issue, and progress-observation documents into the canonical copy in reviewers-forest; this repository keeps the entry-point references and the product-specific API contracts.
 
 ### Added
 
-- 専用Appに元指摘・HEAD・snapshotを照合する汎用返信とfollow-up Issue作成/検証APIを追加。Issue機能は既定無効のopt-inとし、全件投稿者ゲート・App identity・投稿後読戻し・結果不明時停止を適用する。
+- Added generic reply and follow-up Issue create/verify APIs to the dedicated App that match the original comment, HEAD, and snapshot. The Issue feature is opt-in and disabled by default; the all-comment author gate, App identity, post-write read-back, and stop-on-unknown-result apply.
 
-- 専用App向けget_pr_contextを追加。本文なしで全コメントの投稿者を既存readerで検証し、PR参照と現在base branchのCI宣言を照合する。skill移行・公開/配備・GitHub MCP整理は後続。
+- Added `get_pr_context` for the dedicated App. It verifies the authors of all comments with the existing reader without returning bodies, and cross-checks the PR reference against the current base branch's CI declaration. Skill migration, release/deployment, and GitHub MCP cleanup follow later.
 
 ## [0.11.0] - 2026-11-02
 
 ### Fixed
 
-- 投稿者検証済みreaderの許可リストを、PR比較元SHAではなく現在のbase branch先頭から取得する。契約v2でbaseRefName/policyBaseShaを必須化し、参照消失は停止、ページング・本文取得中の変更は最大3試行で再検証する。両readerとskillの対応版での移行が必要。
+- The verified reader's allowlist is now read from the head of the current base branch instead of the PR's comparison base SHA. Contract v2 makes `baseRefName` / `policyBaseSha` required; a lost reference stops the read, and changes during paging or body retrieval are re-verified up to 3 attempts. Migration requires versions of both readers and the skill that support this.
 
 ## [0.10.0] - 2026-11-01
 
 ### Fixed
 
-- PR本文更新の編集者照合で、GraphQLのBot loginがRESTの末尾[bot]を省略する実表記に対応した。同一Node ID・Bot種別の照合は維持する。
+- PR description editor matching now handles the real-world notation where the GraphQL Bot login omits the trailing `[bot]` that REST includes. Matching by the same Node ID and Bot type is preserved.
 
 ### Added
 
-- 専用AppモードにPR本文の取得・更新APIを追加した。OPEN・期待HEAD・未加工本文hashを照合し、本文のみ1回更新して読戻しのApp編集者をNode IDで確認する。結果不明・不一致は変更済みの可能性を返し、自動再試行しない。
+- Added PR description get/update APIs to the dedicated App mode. They check that the PR is OPEN, the expected HEAD, and the hash of the raw body, update only the body once, and confirm the App editor of the read-back by Node ID. On unknown or mismatched results they report that the body may have changed and do not retry automatically.
 
 ## [0.9.0] - 2026-11-01
 
 ### Removed
 
-- 廃案となった認証付き内部連携の依頼台帳・公開受付/resource・内部API・thread-owl配送workerと専用契約/設定を撤去した。App認証・投稿者検証済みreader・定型投稿と既存gatewayモードは維持する。
+- Removed the request ledger, public intake/resource, internal API, thread-owl delivery worker, and dedicated contracts/settings of the authenticated internal integration that was discontinued. App authentication, the author-verified reader, fixed-format posts, and the existing gateway mode are preserved.
 
 ### Documentation
 
-- PR説明本文を専用AppのMCP経由で更新するB3設計案を追加した。作成者と編集者を区別し、更新前照合・更新後確認と原子的な競合防止を保証できない制約を明記した。APIは未実装。
+- Added a B3 design proposal for updating the PR description through the dedicated App's MCP. It distinguishes author from editor and documents the constraint that pre-update verification, post-update confirmation, and atomic conflict prevention cannot be guaranteed. The API is not implemented yet.
 
 ## [0.8.0] - 2026-10-31
 
 ### Added
 
-- 専用App用のpost_review_cycle_commentを追加した。再レビュー依頼と対応サマリに用途を限定し、OPEN PR・期待HEAD・サイクル書式を検証して実投稿者を返す。結果不明時は自動再試行しない。skillの移行・配布・実投稿確認は後続。
+- Added `post_review_cycle_comment` for the dedicated App. It is limited to re-review requests and response summaries, validates the OPEN PR, expected HEAD, and cycle format, and returns the actual author. It does not retry automatically on unknown results. Skill migration, distribution, and real-post verification follow later.
 
 
 ### Changed
 
-- リリース共通workflowをrelease-automate v3.2.1へ更新し、準備時の比較元に対象版以上の旧系列タグを選ばない修正を取り込んだ。
+- Updated the shared release workflows to release-automate v3.2.1, picking up a fix so that preparation no longer selects an older-series tag at or above the target version as the comparison base.
 
 ## [0.7.0] - 2026-10-31
 
@@ -78,9 +79,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added `go mod tidy -diff` check to the CI workflow (`lint-test.yml`) and local `pre-commit` hook (`lefthook.yml`) to ensure `go.mod` stays in sync with source code imports and prevent unused direct dependencies.
 
-- 専用 GitHub App モードに `post_runner_escalation` を追加した。会話への通知が無応答のとき、OPEN PR と固定 HEAD を確認して定型コメントを投稿する。投稿失敗時の自動再試行は行わない。
+- Added `post_runner_escalation` to the dedicated GitHub App mode. When a notification to the conversation goes unanswered, it checks the OPEN PR and the pinned HEAD and posts a fixed-format comment. It does not retry automatically when the post fails.
 
-- 安定版の prepare・draft・イメージ生成/再取得検証・finalize を release-automate へ統一した。2言語 CHANGELOG を同時に確定し、日本語本文へ Docker・検証証跡を追記する。開発版の main イメージ配布は維持し、タグ起点の旧公開は廃止する。
+- Unified stable-release prepare, draft, image build/re-fetch verification, and finalize under release-automate. Both-language CHANGELOGs are finalized together, and Docker and verification evidence are appended to the Japanese body. Distribution of the development `main` image is kept; the legacy tag-triggered publishing is retired.
 
 - Added a design proposal that revises the review state sharing and progress observation (#144): keep PR + GitHub App identity + the trusted-author allowlist as the shared state, observe progress by subscribing to Squirrel Notifier's local `review-status.json` with `resource-bridge-cli` (option C), and freeze the service-authenticated internal link (no new GitHub users). Documentation only: `docs/design/review-progress-local-status.md`. Nothing is implemented, released or removed.
 - Added the `read_pr_comments` tool (#144 B1, #148 step 2 of 2), published in the dedicated GitHub App mode only (the legacy `gateway` surface does not change): it reads a pull request's review thread comments, review bodies and issue comments and enforces "metadata of every page, author check, then text" itself (`internal/reader` over a GitHub source). Bodies are selected with `@include(if: $withBody)`, so the metadata pass never asks GitHub for a body; the server allowlist and the project file at the PR's base ref are both applied; a comment by an author who is not allowed or not known stops it without reading any text, and text that changed between the check and the read is not returned (`SNAPSHOT_CHANGED`). Failures are the contract error envelope without comment text. It also reads every comment of a review thread, where the existing `get_review_threads` with bodies stops at 10 (that tool is unchanged and still lets the caller skip the check; the skill migration to the new tool is Mcp-Docker's). Added `internal/reader/readertest` so the reader, the tool and thread-owl run the same shared scenarios.
@@ -105,13 +106,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- 専用Appの配備手順を標準Compose・make運用へ同期し、V4実測結果とinstallation権限の対象範囲を記録した。
+- Synced the dedicated App deployment procedure with the standard Compose / make workflow, and recorded the V4 measurement results and the scope of installation permissions.
 
 ### Added
 
-- 専用Appモードでは`REVIEW_RAVEN_PROXY_SECRET`でgatewayからの共有Bearerを検証し、任意のidentity・Bearerによる専用App操作を拒否する。
+- In dedicated App mode, `REVIEW_RAVEN_PROXY_SECRET` verifies the shared Bearer from the gateway, rejecting dedicated App operations with arbitrary identities or Bearers.
 
-- 専用GitHub Appのinstallation tokenを使う`github-app`認証モードを追加した（Q8・V4）。Appとinstallationの組織所有・全repo・権限を起動時に照合し、tokenを期限前に更新する。専用モードではreviewed用6 toolだけを公開し、Copilot系・診断・watchを非公開とする。既定のgatewayモードは維持する。実機V4検証とgateway Contents縮小は配備後の別段階。
+- Added the `github-app` authentication mode, which uses the dedicated GitHub App's installation token (Q8, V4). At startup it checks the App and installation's organization ownership, all-repo scope, and permissions, and refreshes the token before expiry. The dedicated mode exposes only the 6 reviewed-side tools and hides the Copilot, diagnostic, and watch tools. The default gateway mode is preserved. Real-environment V4 verification and shrinking the gateway Contents permission are a separate stage after deployment.
 
 - Added the read-only `get_trusted_comment_authors` tool and the `TRUSTED_COMMENT_AUTHORS` environment variable (comma-separated GitHub logins). The tool publishes the allowlist of PR comment authors whose text may enter an agent's context, so the allowlist lives in deployment configuration instead of being hard-coded in a skill (#134). Logins are normalized like the reviewed skill's `normalize_login` (ASCII-lowercased, one trailing `[bot]` removed) and de-duplicated; a malformed entry (e.g. a wildcard) stops startup. When the variable is unset, the tool returns the `TRUSTED_AUTHORS_NOT_CONFIGURED` error instead of an empty list, so a caller cannot read "nobody is trusted" as "nothing to check" (fail-closed).
 

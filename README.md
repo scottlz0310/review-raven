@@ -1,6 +1,6 @@
 # review-raven
 
-安定版の準備・公開は [リリース手順](docs/release-automation.md) を参照してください。
+For preparing and publishing a stable release, see the [release procedure](docs/release-automation.md).
 
 <p align="center">
   <img src="assets/review_raven_avatar.png" alt="review-raven" width="150">
@@ -18,14 +18,14 @@ An MCP (Model Context Protocol) server for the **reviewed side** of a PR review 
 - **GraphQL-based Copilot review request**. Avoids the issue where REST `requested_reviewers` silently ignores bot actors.
 - **Per-thread review operations**. Reply, resolve, or reply+resolve individual threads using `PRRT_xxx` node IDs.
 - **mcp-gateway integration** for authentication. The gateway handles OAuth and injects verified identity headers.
-- **Stateless Streamable HTTP**（MCP protocol `2026-07-28` のみ）。利用者認証はmcp-gatewayに委任し、GitHub APIには設定に応じて利用者tokenまたは専用App tokenを使う。`Mcp-Session-Id`は発行・参照しない。`initialize`はJSON-RPC `-32022`で拒否し、`server/discover`を使用する。
+- **Stateless Streamable HTTP** (MCP protocol `2026-07-28` only). `Mcp-Session-Id` is neither issued nor referenced, and per-request user authentication is delegated to mcp-gateway. The GitHub API uses either the user's token or the dedicated App token depending on configuration. The deprecated `initialize` handshake is rejected with JSON-RPC `-32022` (`Unsupported protocol version`), so an old client never negotiates down to a lower version (clients discover via `server/discover`)
 - **SQLite-persisted watch state**. Active watches that survive a process restart are observable as `STALE`.
 
 ## Tools
 
-専用Appモード（`REVIEW_RAVEN_AUTH_MODE=github-app`）の認証・toolの公開範囲・移行手順は[専用GitHub App認証](docs/github-app-auth.md)を参照してください。既定の`gateway`モードは従来の機能を維持します。
+In dedicated App mode (`REVIEW_RAVEN_AUTH_MODE=github-app`), the server exposes fetching, replying to, and resolving review items, check runs, author verification, and the runner's fixed-format escalation. Posts are made as `review-raven[bot]`, and the Copilot tools, user-token diagnostics, and watch tools are not exposed. The default `gateway` mode keeps the existing behavior. See [setup, migration, and V4 verification](docs/github-app-auth.md).
 
-汎用指摘返信・follow-up Issueの用途別APIと権限opt-inは[契約](docs/follow-up-comments.md)を参照してください。
+For the purpose-specific APIs for generic comment replies and follow-up Issues, and their permission opt-in, see the [contract](docs/follow-up-comments.md).
 
 | Tool | Description |
 |---|---|
@@ -44,14 +44,14 @@ An MCP (Model Context Protocol) server for the **reviewed side** of a PR review 
 | `wait_for_copilot_review` | Legacy blocking wait (fallback) |
 | `diagnose_github_token` | Report the current token's login and OAuth scopes (from the `X-OAuth-Scopes` response header) for diagnosing `PERMISSION_DENIED` failures |
 | `get_trusted_comment_authors` | Return the allowlist of PR comment authors whose text may enter an agent's context (the server's `TRUSTED_COMMENT_AUTHORS`). Read-only; fails with `TRUSTED_AUTHORS_NOT_CONFIGURED` when unset |
-| `post_review_cycle_comment` | 専用AppでOPEN PRの期待HEADに再依頼/対応サマリを投稿。実投稿者を返し、結果不明時は自動再試行しない。[契約](docs/review-cycle-comment.md) |
-| `get_pr_context` | 専用Appモードのみ。本文なしのPR参照・全件投稿者検証済みmetadata・現在base branchのCI宣言を取得する。[契約](docs/pr-context.md) |
-| `get_pr_description` | 専用Appモードのみ。未加工のPR本文・SHA-256・HEAD・作成者・編集者を取得する。[契約](docs/design/pr-description-update.md) |
-| `update_pr_description` | 専用Appモードのみ。OPEN・期待HEAD・本文hashを照合して本文だけを1回更新し、App編集者を読戻し検証する。空本文可。同時編集は避け、結果不明時は再試行前に利用者へ確認する |
-| `post_runner_escalation` | 専用Appモードのみ。会話への通知が無応答の場合に、OPEN PRと固定HEADを確認して定型の対応依頼を投稿する。通信失敗時は自動再試行しない |
+| `post_review_cycle_comment` | Post a re-review request or response summary with the dedicated App, pinned to the OPEN PR's expected HEAD. Returns the actual author and does not retry automatically on unknown results. [Contract](docs/review-cycle-comment.md) |
+| `get_pr_context` | Dedicated App mode only. Fetch the PR reference without bodies, author-verified metadata for all comments, and the current base branch's CI declaration. [Contract](docs/pr-context.md) |
+| `get_pr_description` | Dedicated App mode only. Fetch the raw PR body, its SHA-256, HEAD, author, and editor. [Contract](docs/design/pr-description-update.md) |
+| `update_pr_description` | Dedicated App mode only. Match the OPEN state, expected HEAD, and body hash, update only the body once, and verify the App editor by read-back. An empty body is allowed. Avoid concurrent edits, and confirm with the user before retrying after an unknown result |
+| `post_runner_escalation` | Dedicated App mode only. When a notification to the conversation goes unanswered, check the OPEN PR and the pinned HEAD and post a fixed-format request for action. Does not retry automatically on communication failure |
 | `read_pr_comments` | _Dedicated App mode only._ Return the text of a PR's review thread comments, review bodies and issue comments after the tool itself has checked every comment's author (metadata of every page, then the allowlist, then the text). One comment by an author who is not allowed, or whose author is unknown, stops it without reading any text (`UNTRUSTED_COMMENT` / `AUTHOR_CHECK_FAILED`); text that changed between the check and the read is never returned (`SNAPSHOT_CHANGED`). The success carries a `snapshotId` to compare on a later read. Contract: [docs/design/contracts/reader](docs/design/contracts/reader/README.md) |
 
-reader契約v2は`baseSha`（PR比較元）と`baseRefName` / `policyBaseSha`（現在のbase branchの宣言元）を分離する。宣言元を確認できなければ`POLICY_REF_UNAVAILABLE`で停止し、取得中の参照変動は再検証する。旧schemaへの代替は行わず、thread-owlと両skillも対応版へ揃えて公開・配備する。
+Reader contract v2 separates `baseSha` (the PR's comparison base) from `baseRefName` / `policyBaseSha` (the declaration source on the current base branch). If the declaration source cannot be confirmed, it stops with `POLICY_REF_UNAVAILABLE`, and a reference that moves during retrieval is re-verified. There is no fallback to the old schema; thread-owl and both skills are aligned to the supporting versions before release and deployment.
 
 `get_review_threads` accepts the optional `include_bodies` input. It defaults to `true` for compatibility; set it to `false` to receive a metadata-only projection that does not select review comment bodies from GitHub. The response includes comment IDs, author metadata, URLs, thread resolution state, and pagination completion information.
 

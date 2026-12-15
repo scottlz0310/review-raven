@@ -22,6 +22,7 @@
 - ワークフロー lint と JSON / YAML の構文検査を `scottlz0310/.github` v2.0.0 の共有の検査に切り替え、pre-commit フック（Docker が必要）と CI の両方で実行する（`reviewdog/action-actionlint` を置き換え）。
 - `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
 - CI の Codecov アップロードの認証を、`CODECOV_TOKEN` から OIDC（`use_oidc: true`）に切り替えた。
+- 日英のドキュメントをそろえた。`CHANGELOG.md`・`README.md`・`docs/architecture.md` に残っていた日本語を英語にし、日本語版の変更履歴の見出しを標準の英語表記に統一し、`README.ja.md` に欠けていた gateway 内部連携の環境変数を追記した。
 
 ## [0.12.0] - 2026-11-03
 
@@ -37,17 +38,17 @@
 
 ## [0.11.0] - 2026-11-02
 
-### 修正
+### Fixed
 
 - 投稿者検証済みreaderの許可リストを、PR比較元SHAではなく現在のbase branch先頭から取得する。契約v2でbaseRefName/policyBaseShaを必須化し、参照消失は停止、ページング・本文取得中の変更は最大3試行で再検証する。両readerとskillの対応版での移行が必要。
 
 ## [0.10.0] - 2026-11-01
 
-### 修正
+### Fixed
 
 - PR本文更新の編集者照合で、GraphQLのBot loginがRESTの末尾[bot]を省略する実表記に対応した。同一Node ID・Bot種別の照合は維持する。
 
-### 追加
+### Added
 
 - 専用AppモードにPR本文の取得・更新APIを追加した。OPEN・期待HEAD・未加工本文hashを照合し、本文のみ1回更新して読戻しのApp編集者をNode IDで確認する。結果不明・不一致は変更済みの可能性を返し、自動再試行しない。
 
@@ -57,7 +58,7 @@
 
 - 廃案となった認証付き内部連携の依頼台帳・公開受付/resource・内部API・thread-owl配送workerと専用契約/設定を撤去した。App認証・投稿者検証済みreader・定型投稿と既存gatewayモードは維持する。
 
-### ドキュメント
+### Documentation
 
 - PR説明本文を専用AppのMCP経由で更新するB3設計案を追加した。作成者と編集者を区別し、更新前照合・更新後確認と原子的な競合防止を保証できない制約を明記した。APIは未実装。
 
@@ -74,7 +75,7 @@
 
 ## [0.7.0] - 2026-10-31
 
-### 追加
+### Added
 
 - CI ワークフロー（`lint-test.yml`）およびローカルの `pre-commit` フック（`lefthook.yml`）に `go mod tidy -diff` による検証を追加した。`go.mod` とソースコードのインポートの整合性を保証し、未使用または未追従の直接依存の混入を防止する。
 
@@ -93,7 +94,7 @@
 - レビュー依頼の台帳コア（`internal/reviewrequest`、#144 R1、#147 の3段階中の段階1）を追加した。SQLiteの`review_requests` / `request_keys` / `source_bindings` / `request_outbox` / `expired_cycles`と、依頼（主体×PRの冪等性、同一PR/HEAD/reasonの未完了依頼への結合、新HEADによるsuperseded）、明示取消（要求・無効化ACK・結果先着時の撤回・同じkeyによる配送再開）、結果参照（superseded cycleへの遅着結果は旧cycleに保存）、実行観測（epoch・sequenceの順序、重複、producer割当）、snapshot射影の状態遷移を実装する。出力する全JSONを契約のJSON Schemaでテスト検証する。状態変更とoutbox登録は同一transaction。MCPへの公開は未実装で、旧`trigger_log` / `review_watch`は変更しない。公開tool・Resource・thread-owlへの配送は別の変更で行う。
 - レビュー依頼サイクルの契約v1を`docs/design/contracts/`に追加した（#144、R1/O1/I1共通）。公開MCP 3面・snapshot・内部5面・エラーenvelope・設定のJSON Schema、`valid` / `invalid`のgolden fixture（invalidは「valid な base + 1点のパッチ」）、全エラーcodeを網羅する複数呼び出しの共通シナリオで構成し、`internal/contracts`のテストで整合を保つ。snapshotには、完了と区別するため`terminalReason` / `supersededBy`を追加した。本番の挙動は変わらず、新APIは未実装。テストのため`google/jsonschema-go`（既存の間接依存、同一版）を直接依存にした。
 
-### 変更
+### Changed
 
 - `github.com/google/go-github` を `v89` から `v93` へ更新した（#164）。
 
@@ -117,21 +118,21 @@
 
 ## [0.5.0] - 2026-09-16
 
-### 追加
+### Added
 
 - read-only の `list_check_runs_for_sha` ツールを追加しました。PR 番号ではなくコミット SHA を入力に取り、全ページ分の check run について `head_sha`・`status`・`conclusion`・`app`・`html_url` を返します。レビュー skill は `gh api` を使わずに、固定した head SHA と CI 結果を照合できます。再実行 run は (app ID, name) ごとに最新の run に集約し、重複排除の方式と重複排除前の件数を出力に示します。`get_pr_review_cycle_status` の `ci_ok` は従来の挙動のままです。([Issue #129](https://github.com/scottlz0310/review-raven/issues/129))
 
 ## [0.4.0] - 2026-09-10
 
-### 追加
+### Added
 
 - `get_review_threads` に `include_bodies: false` のメタデータのみの射影を追加しました。GraphQL query レベルでレビュースレッド本文を選択せず、コメント ID・投稿者メタデータ・URL・スレッドの解決状態・ページネーション完了情報を返します。([Issue #124](https://github.com/scottlz0310/review-raven/issues/124))
 
-### 修正
+### Fixed
 
 - stale-guard バグ報告の旧ディレクトリを参照するリンク5件を、現行の `internal/` 配下へ修正しました。
 
-### 削除
+### Removed
 
 - skill の収蔵・配置を Mcp-Docker に一本化し、`review-raven-thread-owl-cycle` 日英版を削除しました。英語版と未使用の Copilot 専用 `pr-review-cycle` 日英版を廃止し、利用案内を Mcp-Docker の正本・配置手順へ更新しました。([Issue #122](https://github.com/scottlz0310/review-raven/issues/122))
 
@@ -139,7 +140,7 @@
 
 > **破壊的変更を含むリリースです。** `initialize` handshake でセッションを開く client は拒否されます。protocol `2026-07-28` の `server/discover` で discovery してください。
 
-### 変更
+### Changed
 
 - **破壊的変更: 非推奨の `initialize` handshake を拒否するようにしました。** review-raven は MCP protocol `2026-07-28` のみを提供するため、`initialize` を含む POST には HTTP 400 と JSON-RPC `-32022`（`unsupported protocol version`）を返します。`data` には `supported: ["2026-07-28"]` と client が要求したバージョンを載せます。batch body は全体を 1 つの応答で拒否するため、その応答の `id` は null になります（batch 内のどの request にも帰属しないため）。従来は go-sdk が handshake に応答し、client の legacy revision へネゴシエートしていました — Codex 0.149.1 の A/B 検証（`mcp_2026_07_28` を process-local に無効化）では、thread-owl が既に拒否している `2025-06-18` に対して review-raven だけが `ready` のままであり、SEP-2575 以前の client が到達できる最後の server として残っていました。go-sdk には server 側の切り替えスイッチが無いため、SDK handler の手前で handshake を遮断します。この拒否契約は、TS SDK の `legacy: "reject"` が thread-owl に提供している modern-only 拒否と同じ形です。client は `server/discover` で discovery してください。[thread-owl#165](https://github.com/scottlz0310/thread-owl/issues/165) の repo 横断 MCP `2026-07-28` 移行の一部です。([Issue #117](https://github.com/scottlz0310/review-raven/issues/117))
 
@@ -147,7 +148,7 @@
 
 > **破壊的変更を含むリリースです。** 運用者側の対応が必要な変更が 3 件あります: MCP transport が protocol `2026-07-28` の stateless になったこと、プロセス全体の GitHub token フォールバックが削除されたこと、legacy `copilot-review://` スキームと `COPILOT_REVIEW_*` 環境変数が削除されたこと。詳細は下記の **変更** / **削除** を参照してください。
 
-### 追加
+### Added
 
 - `diagnose_github_token` MCP tool を追加 — 現在のリクエストで使われているトークンの login と OAuth スコープ(GitHub `GET /user` の `X-OAuth-Scopes` レスポンスヘッダーから解析)を返す。トークン生値は返さない。read 系操作は成功するのに write 系操作(`reply_and_resolve_review_thread` 等)がトークンのスコープ不足で `PERMISSION_DENIED` になるケースの原因切り分け用。([Issue #89](https://github.com/scottlz0310/review-raven/issues/89))
 
@@ -155,13 +156,13 @@
 
 - `docs/skills/thread-owl-review-cycle.md` / `.ja.md` — thread-owl reviewed-side cycle 用の新 skill を追加。ページネーション付き GraphQL でレビュースレッドを取得し、分類・修正・返信・resolve を行い、再レビューが必要な場合は `@thread-owl re-review requested` コメントを投稿して cycle を完了する。次の reviewer-side cycle は thread-owl webhook が起動する。([Issue #71](https://github.com/scottlz0310/review-raven/issues/71))
 
-### 修正
+### Fixed
 
 - Docker ビルドで、ベースイメージの更新が `go.mod` の Go toolchain patch version に遅れている場合でも、宣言された Go toolchain を自動取得できるようにしました。
 
 - `ClassifyGitHubError` が GitHub GraphQL の `"Resource not accessible by integration"` メッセージ(GitHub App installation token に必要なリポジトリ権限がない場合、HTTP 200 とともに返される)を認識し、生の Go エラー文字列を MCP tool 呼び出し元に漏らす代わりに `PERMISSION_DENIED` として分類するようにしました。[Issue #89](https://github.com/scottlz0310/review-raven/issues/89) の調査中に発見。([Issue #92](https://github.com/scottlz0310/review-raven/issues/92))
 
-### 変更
+### Changed
 
 - **破壊的変更: MCP Streamable HTTP transport を stateless 化しました（`StreamableHTTPOptions.Stateless: true`）。negotiate される protocol は `2026-07-28` です。** `github.com/modelcontextprotocol/go-sdk` を v1.6.1 → v1.7.0 に更新しました。go-sdk は Streamable HTTP で `2026-07-28` を stateless server にのみ許可します（stateful server は `2025-11-25` へフォールバックします）。`Mcp-Session-Id` ベースの session/login 紐付け（`sessionLogins` map、`authorizeSession`/`rememberSession`/`forgetSession`、periodic pruning loop、`sessionRecorder`/`sessionRecorderFlusher` のレスポンスヘッダー横取り機構）を削除しました — session が存在しないため、認可境界は per-request の GitHub token 認証のみとなり、これらが防いでいた session hijacking の攻撃面自体が消滅しています。`MCP_SESSION_TIMEOUT_MIN` と `EventStore` による stream resumption も削除しました（`2026-07-28` は `Last-Event-ID` を非サポート）。GET / DELETE request は stateless server の仕様に従い `405 Method Not Allowed` を返すようになりました。採用 protocol は contract test で端から端まで固定しています: discovery-first negotiation が `2026-07-28` に解決すること、negotiate 済み session 上での代表的な tool / resource request、`server/discover` が `Mcp-Session-Id` を返さないこと、`subscriptions/listen` の acknowledgement が `io.modelcontextprotocol/subscriptionId` を載せること、および 405 応答。[thread-owl#165](https://github.com/scottlz0310/thread-owl/issues/165) の repo 横断 MCP `2026-07-28` 移行の一部です。([Issue #111](https://github.com/scottlz0310/review-raven/issues/111))
 
@@ -177,7 +178,7 @@
 
 - **Go toolchain の要求バージョンを 1.27 へ引き上げ。** `go.mod` の宣言が `go 1.27.0` になり、builder image も `golang:1.27-alpine` へ移行。ソースからビルドする場合は Go 1.27+ が必要（README の要求記述も合わせて更新）。`modernc.org/sqlite` は v1.57.0 へ更新。([PR #108](https://github.com/scottlz0310/review-raven/pull/108))
 
-### 削除
+### Removed
 
 - process-wide な `GITHUB_PERSONAL_ACCESS_TOKEN` / `REVIEW_RAVEN_DEFAULT_USER` fallback を削除。すべての GitHub API 経路で mcp-gateway が request ごとに注入する identity と Bearer token を必須とし、ヘッダー欠落・不正時は fail-closed で拒否する。([Issue #106](https://github.com/scottlz0310/review-raven/issues/106))
 
@@ -191,7 +192,7 @@
 **review-raven** としての最初のリリース — プロダクト名変更とアーキテクチャドキュメントの追加。
 このバージョンからバージョン番号を `0.1.0` に振り直す。旧 `copilot-review-mcp` 系統（v2.5.0 – v3.2.0）の履歴は下記の旧バージョン履歴セクションに保存する。
 
-### 変更
+### Changed
 
 - **リポジトリ名を `copilot-review-mcp` から `review-raven` へ改名** ([Issue #63](https://github.com/scottlz0310/review-raven/issues/63)):
   - Go module path 変更: `github.com/scottlz0310/copilot-review-mcp` → `github.com/scottlz0310/review-raven`
@@ -204,7 +205,7 @@
   - `.env.template` を更新: 正式な `REVIEW_RAVEN_*` 変数名に統一し、旧 `COPILOT_REVIEW_*` を migration / compatibility セクションに移動
   - 旧 URI スキーム `copilot-review://watch/{id}` を deprecated read/subscribe alias として受け付けるよう対応。新規 URI は `review-raven://watch/{id}` のみ生成
 
-### 追加
+### Added
 
 - `docs/architecture.md` / `docs/architecture.ja.md` — reviewed 側 MCP server としての位置づけと、Thread Owl・mcp-resource-subscriber との責務境界を文書化。URI スキーム・環境変数・tool 名の互換性情報を含む Migration / 互換性セクションを追加。
 
