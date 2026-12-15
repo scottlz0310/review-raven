@@ -94,8 +94,8 @@ func TestClassifyGitHubError_AbuseRateLimitError(t *testing.T) {
 
 func TestClassifyGitHubError_HTTPStatusCodes(t *testing.T) {
 	cases := []struct {
-		status    int
-		wantType  autherr.AuthErrorType
+		status   int
+		wantType autherr.AuthErrorType
 	}{
 		{http.StatusUnauthorized, autherr.REAUTH_REQUIRED},
 		{http.StatusForbidden, autherr.PERMISSION_DENIED},

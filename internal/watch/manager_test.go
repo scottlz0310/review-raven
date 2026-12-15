@@ -1295,7 +1295,6 @@ func TestManagerLowRateLimitIncludesRetryDetail(t *testing.T) {
 	}
 }
 
-
 func TestSnapshotFromStateClonesPointerFields(t *testing.T) {
 	reviewStatus := ghclient.StatusCompleted
 	failureReason := FailureReasonGitHubError

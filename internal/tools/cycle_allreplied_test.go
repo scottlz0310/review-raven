@@ -12,10 +12,10 @@ func TestComputeAllReplied(t *testing.T) {
 	}
 
 	tests := []struct {
-		name             string
-		threads          []ghclient.ReviewThread
-		wantAllReplied   bool
-		wantUnreplied    []string
+		name           string
+		threads        []ghclient.ReviewThread
+		wantAllReplied bool
+		wantUnreplied  []string
 	}{
 		{
 			name:           "no threads → vacuously true",

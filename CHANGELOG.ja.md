@@ -20,6 +20,7 @@
 
 ### Changed
 
+- CI で `golangci-lint` を実行し、`gofmt` の整形も検査するようにした（これまでは pre-push フックだけだった）。版は `mise.toml` で固定し、整形が崩れていたテストファイル 4 件を整形した。
 - lefthook の版を `mise.toml` で固定しました（これまで、ローカルの導入手順は版を指定していませんでした）。開発の準備に `mise install` が必要になります（`mise activate` で有効化するか、コマンドに `mise exec --` を付けます）。CI は lefthook を使わないため変更はありません。
 - ワークフロー lint と JSON / YAML の構文検査を `scottlz0310/.github` v2.0.0 の共有の検査に切り替え、pre-commit フック（Docker が必要）と CI の両方で実行する（`reviewdog/action-actionlint` を置き換え）。
 - `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
