@@ -98,6 +98,8 @@ mcp-gateway で、**gateway から到達可能**なこのサーバーの内部�
 | `SQLITE_PATH` | | `/data/review-raven.db` | watch state DB のパス |
 | `IN_PROGRESS_THRESHOLD_SEC` | | `30` | review request から in-progress とみなすまでの猶予（秒） |
 | `TRUSTED_COMMENT_AUTHORS` | | _(未設定)_ | PR のコメントの本文を、エージェントの文脈に入れてよい GitHub の login（カンマ区切り。`name` でも `name[bot]` でもよい。大文字小文字は区別しない）。`get_trusted_comment_authors` が公開する。不正な要素（ワイルドカードなど）があると、起動を止める。未設定のときは、ツールが `TRUSTED_AUTHORS_NOT_CONFIGURED` で失敗する（fail-closed） |
+| `REVIEW_RAVEN_GATEWAY_INTERNAL_URL` | | _(未設定)_ | **Phase B** — mcp-gateway の内部 whoami エンドポイントの完全な URL（例: `http://127.0.0.1:8080/internal/v1/whoami`）。loopback アドレスでなければならない。`REVIEW_RAVEN_GATEWAY_INTERNAL_SECRET` と同時に設定するか、両方とも未設定にする。 |
+| `REVIEW_RAVEN_GATEWAY_INTERNAL_SECRET` | | _(未設定)_ | **Phase B** — gateway 内部 API の共有 Bearer シークレット。`REVIEW_RAVEN_GATEWAY_INTERNAL_URL` と同時に設定する必要がある。 |
 
 **非対応**（旧 `copilot-review-mcp` 系統で削除済み）: `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`BASE_URL`、`GITHUB_OAUTH_SCOPES`、`SESSION_TTL_MIN`、`TOKEN_CACHE_TTL_MIN`、`TOKEN_EXPIRES_IN_SEC`、`AUTH_MODE`。
 

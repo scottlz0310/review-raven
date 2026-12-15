@@ -1,5 +1,7 @@
 # レビュー基盤のアーキテクチャ
 
+[English](architecture.md)
+
 review-ravenはレビューを受けて修正する側の窓口であり、独立レビューとVerdictはthread-owlが担当する。Squirrelは起動・CI待ち・保留・再開・通知と公開状態の観測を担う。resource-bridge-cliは購読・read・tool呼出しと同一セッションへの構造化配送、gatewayはクライアント認証・identity伝達・接続、Mcp-Dockerはskillと環境の管理・配布を担当する。
 
 2026-11-01の利用者決定により、認証付き内部連携は廃案とし専用の受付・台帳・配送・中継を撤去する。[責務と廃止範囲](design/review-responsibility-boundaries.md)、[関連Issue](design/review-responsibility-followups.md)を参照する。
