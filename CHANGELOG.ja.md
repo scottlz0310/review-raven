@@ -21,6 +21,7 @@
 
 - ワークフロー lint と JSON / YAML の構文検査を `scottlz0310/.github` v2.0.0 の共有の検査に切り替え、pre-commit フック（Docker が必要）と CI の両方で実行する（`reviewdog/action-actionlint` を置き換え）。
 - `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
+- CI の Codecov アップロードの認証を、`CODECOV_TOKEN` から OIDC（`use_oidc: true`）に切り替えた。
 
 ## [0.12.0] - 2026-11-03
 
