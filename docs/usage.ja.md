@@ -11,7 +11,7 @@
 
 ツール単位の流れは [watch-tools.ja.md](watch-tools.ja.md)、skill の所在と配置は [案内](skills/README.md)を参照してください。
 
-> **mcp-gateway 必須**: スタンドアロン OAuth は非対応です。すべてのトラフィックは mcp-gateway を経由する必要があります。`copilot-review-mcp` からの移行については [architecture.ja.md — Migration / 互換性](architecture.ja.md#migration--互換性) を参照。
+> **mcp-gateway 必須**: スタンドアロン OAuth は非対応です。すべてのトラフィックは mcp-gateway を経由する必要があります。`copilot-review-mcp` からの移行については [CHANGELOG — 0.1.0](../CHANGELOG.ja.md#010---2026-06-08) を参照。
 
 ## アーキテクチャ
 

@@ -11,7 +11,7 @@ This guide covers the basic setup needed to run `review-raven` as an MCP server:
 
 For the tool-level flow, see [watch-tools.md](watch-tools.md). For skill installation, see section 4 below and the [skill location guide (Japanese)](skills/README.md).
 
-> **mcp-gateway required**: Standalone OAuth is not supported. All traffic must pass through mcp-gateway. Migrating from `copilot-review-mcp`? See [architecture.md — Migration / Compatibility](architecture.md#migration--compatibility).
+> **mcp-gateway required**: Standalone OAuth is not supported. All traffic must pass through mcp-gateway. Migrating from `copilot-review-mcp`? See [CHANGELOG — 0.1.0](../CHANGELOG.md#010---2026-06-08) for the rename and compatibility notes.
 
 ## Architecture
 
