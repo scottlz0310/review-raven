@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Pinned the lefthook version in `mise.toml` (the local setup steps did not specify one). Development now needs `mise install` (activate with `mise activate`, or prefix commands with `mise exec --`). CI does not use lefthook, so it is unchanged.
 - Workflow lint and JSON / YAML syntax checks now use the shared checks from `scottlz0310/.github` v2.0.0, both in the pre-commit hook (requires Docker) and in CI, replacing `reviewdog/action-actionlint`.
 - Removed references to the deprecated presets already disabled in the central preset (`options/automerge`, `options/schedule`, `options/security`) from the `extends` of `renovate.json`. Scheduling, wait periods, auto-merge, and the like are already disabled centrally, so update behavior does not change and the Dependency Dashboard warning disappears.
 - Codecov uploads in CI now authenticate with OIDC (`use_oidc: true`) instead of `CODECOV_TOKEN`.
