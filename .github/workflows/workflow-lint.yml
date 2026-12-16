@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: scottlz0310/.github/actions/workflow-lint@267db965d6e11235c6d2bc227a5056d4e8c3efd4 # v2.0.0
+      - uses: scottlz0310/.github/actions/workflow-lint@091aea9a86277ccde8680d1e08b88bda842802b2 # v2.1.1
 
   data-lint:
     name: JSON / YAML lint
@@ -31,4 +31,4 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: scottlz0310/.github/actions/data-lint@267db965d6e11235c6d2bc227a5056d4e8c3efd4 # v2.0.0
+      - uses: scottlz0310/.github/actions/data-lint@091aea9a86277ccde8680d1e08b88bda842802b2 # v2.1.1
