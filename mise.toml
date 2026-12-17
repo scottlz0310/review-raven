@@ -1,4 +1,4 @@
 # 開発と CI で使うツールと版。`mise install` で入れる（Go は go.mod が持つ）。
 [tools]
 golangci-lint = "2.16.0"
-lefthook = "2.3.2"
+lefthook = "2.3.3"
