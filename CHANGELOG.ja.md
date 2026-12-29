@@ -26,6 +26,7 @@
 - `renovate.json` の `extends` から、中央プリセットで解除済みの非推奨プリセット（`options/automerge`・`options/schedule`・`options/security`）への参照を削除した。スケジュール・待機期間・自動マージ等は中央側で既に解除されているため更新の挙動は変わらず、Dependency Dashboard の警告表示が消える。
 - CI の Codecov アップロードの認証を、`CODECOV_TOKEN` から OIDC（`use_oidc: true`）に切り替えた。
 - 日英のドキュメントをそろえた。`CHANGELOG.md`・`README.md`・`docs/architecture.md` に残っていた日本語を英語にし、日本語版の変更履歴の見出しを標準の英語表記に統一し、`README.ja.md` に欠けていた gateway 内部連携の環境変数を追記した。
+- `github.com/google/go-github` を `v93` から `v94` へ更新した（#222）。REST と GraphQL のクライアントを、同じ通信設定と認証元から1か所で組み立てるようにした。REST の認証情報は GitHub API の宛先にだけ送り、別ホストへのリダイレクト先には送らない。
 
 ## [0.12.0] - 2026-11-03
 

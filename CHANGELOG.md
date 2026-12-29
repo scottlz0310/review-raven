@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed references to the deprecated presets already disabled in the central preset (`options/automerge`, `options/schedule`, `options/security`) from the `extends` of `renovate.json`. Scheduling, wait periods, auto-merge, and the like are already disabled centrally, so update behavior does not change and the Dependency Dashboard warning disappears.
 - Codecov uploads in CI now authenticate with OIDC (`use_oidc: true`) instead of `CODECOV_TOKEN`.
 - Aligned the English and Japanese documents: translated the Japanese text left in `CHANGELOG.md`, `README.md`, and `docs/architecture.md` into English, unified the Japanese changelog headings to the standard English ones, and added the gateway-internal environment variables missing from `README.ja.md`.
+- Updated `github.com/google/go-github` from `v93` to `v94` (#222). REST and GraphQL clients are now built in one place from the same transport and token source, and REST credentials are sent only to the GitHub API origins, not to redirect targets on other hosts.
 
 ## [0.12.0] - 2026-11-03
 
