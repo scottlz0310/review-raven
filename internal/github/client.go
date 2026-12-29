@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/shurcooL/githubv4"
 	"golang.org/x/oauth2"
 )
@@ -123,24 +123,15 @@ type Client struct {
 // auth layer to clear its cache immediately. May be nil to disable invalidation.
 // threshold is the elapsed time after which PENDING becomes IN_PROGRESS.
 func NewClient(ctx context.Context, token string, threshold time.Duration, invalidate func(string)) *Client {
-	src := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
-	httpClient := oauth2.NewClient(ctx, src)
+	base := baseHTTPClient(ctx)
 	if invalidate != nil {
-		httpClient.Transport = &invalidatingTransport{
-			inner:      httpClient.Transport,
+		base.Transport = &invalidatingTransport{
+			inner:      base.Transport,
 			token:      token,
 			invalidate: invalidate,
 		}
 	}
-	gh, err := github.NewClient(github.WithHTTPClient(httpClient))
-	if err != nil {
-		panic(fmt.Sprintf("github.NewClient: %v", err))
-	}
-	return &Client{
-		gh:        gh,
-		v4:        githubv4.NewClient(httpClient),
-		threshold: threshold,
-	}
+	return newAuthenticatedClient(base, oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token}), threshold)
 }
 
 // NewClientWithTokenSource creates a Client backed by an arbitrary
@@ -152,16 +143,51 @@ func NewClient(ctx context.Context, token string, threshold time.Duration, inval
 // dynamic — invalidation on 401 is deferred to PR-B per
 // scottlz0310/review-raven#29.
 func NewClientWithTokenSource(ctx context.Context, ts oauth2.TokenSource, threshold time.Duration) *Client {
-	httpClient := oauth2.NewClient(ctx, ts)
-	gh, err := github.NewClient(github.WithHTTPClient(httpClient))
-	if err != nil {
-		panic(fmt.Sprintf("github.NewClient: %v", err))
+	return newAuthenticatedClient(baseHTTPClient(ctx), ts, threshold)
+}
+
+// baseHTTPClient returns a copy of the unauthenticated HTTP client carried by ctx
+// (oauth2.HTTPClient), or of the default client, with a non-nil Transport.
+func baseHTTPClient(ctx context.Context) *http.Client {
+	base := *oauth2.NewClient(ctx, nil)
+	if base.Transport == nil {
+		base.Transport = http.DefaultTransport
 	}
+	return &base
+}
+
+// newAuthenticatedClient builds the REST and GraphQL clients from the same base
+// client and token source, so both share transport behavior and token reuse.
+func newAuthenticatedClient(base *http.Client, ts oauth2.TokenSource, threshold time.Duration) *Client {
+	ts = oauth2.ReuseTokenSource(nil, ts)
+	gh, err := newRESTClient(base, github.WithTokenSource(ts))
+	if err != nil {
+		panic(err.Error())
+	}
+	v4HTTP := *base
+	v4HTTP.Transport = &oauth2.Transport{Source: ts, Base: base.Transport}
 	return &Client{
 		gh:        gh,
-		v4:        githubv4.NewClient(httpClient),
+		v4:        githubv4.NewClient(&v4HTTP),
 		threshold: threshold,
 	}
+}
+
+// newRESTClient is the only place that constructs a go-github client. go-github
+// does not accept an *http.Client, so the transport and timeout are carried over;
+// CheckRedirect and Jar are not supported. Credentials must be passed as an option
+// rather than in the transport, so go-github sends them only to the API origins.
+func newRESTClient(httpClient *http.Client, opts ...github.ClientOptionsFunc) (*github.Client, error) {
+	base := []github.ClientOptionsFunc{github.WithTimeout(httpClient.Timeout)}
+	// A nil Transport means http.DefaultTransport, but WithTransport rejects nil.
+	if httpClient.Transport != nil {
+		base = append(base, github.WithTransport(httpClient.Transport))
+	}
+	gh, err := github.NewClient(append(base, opts...)...)
+	if err != nil {
+		return nil, fmt.Errorf("github.NewClient: %w", err)
+	}
+	return gh, nil
 }
 
 // NewWithClients creates a Client from pre-built REST and GraphQL API clients.
@@ -174,9 +200,9 @@ func NewWithClients(gh *github.Client, v4 *githubv4.Client, threshold time.Durat
 // pointing only at the REST API (v4/GraphQL is unused). Intended for integration tests
 // that stand up a minimal fake HTTP server without importing go-github directly.
 func NewWithHTTPClientAndURL(httpClient *http.Client, baseURL string, threshold time.Duration) (*Client, error) {
-	gh, err := github.NewClient(github.WithHTTPClient(httpClient), github.WithURLs(&baseURL, &baseURL))
+	gh, err := newRESTClient(httpClient, github.WithURLs(&baseURL, &baseURL))
 	if err != nil {
-		return nil, fmt.Errorf("github.NewClient: %w", err)
+		return nil, err
 	}
 	return &Client{gh: gh, threshold: threshold}, nil
 }
@@ -187,9 +213,9 @@ func NewWithHTTPClientAndURL(httpClient *http.Client, baseURL string, threshold 
 // go-github or githubv4 directly.
 func NewWithHTTPClientAndURLFull(httpClient *http.Client, baseURL string, threshold time.Duration) (*Client, error) {
 	restBase := baseURL + "/"
-	gh, err := github.NewClient(github.WithHTTPClient(httpClient), github.WithURLs(&restBase, &restBase))
+	gh, err := newRESTClient(httpClient, github.WithURLs(&restBase, &restBase))
 	if err != nil {
-		return nil, fmt.Errorf("github.NewClient: %w", err)
+		return nil, err
 	}
 	return &Client{gh: gh, v4: githubv4.NewEnterpriseClient(baseURL, httpClient), threshold: threshold}, nil
 }
@@ -1095,11 +1121,9 @@ func GetTokenDiagnostics(ctx context.Context, token string) (TokenDiagnostics, e
 	if token == "" {
 		return TokenDiagnostics{}, errors.New("token must not be empty")
 	}
-	src := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
-	httpClient := oauth2.NewClient(ctx, src)
-	client, err := github.NewClient(github.WithHTTPClient(httpClient))
+	client, err := newRESTClient(baseHTTPClient(ctx), github.WithAuthToken(token))
 	if err != nil {
-		return TokenDiagnostics{}, fmt.Errorf("github.NewClient: %w", err)
+		return TokenDiagnostics{}, err
 	}
 	return getTokenDiagnostics(ctx, client)
 }
